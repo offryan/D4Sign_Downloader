@@ -75,10 +75,9 @@ Crie um *Web Service* ligado a este repositório, com build `pip install -r requ
 
 ### Manter o Supabase ativo
 
-No plano grátis, o Supabase pausa o projeto depois de uma semana sem uso, e o Render também dorme sem acesso. O agendamento [`manter-supabase-ativo.yml`](.github/workflows/manter-supabase-ativo.yml) faz uma consulta simples no banco a cada 3 dias.
+No plano grátis, o Supabase pausa o projeto depois de uma semana sem uso, e o Render também dorme sem acesso. O agendamento [`manter-supabase-ativo.yml`](.github/workflows/manter-supabase-ativo.yml) chama todo dia a rota pública `/saude` do app, que acorda o Render e faz uma consulta simples no banco. Não precisa de segredo no GitHub; o endereço do app está na variável `APP_URL` do próprio arquivo.
 
-1. Em **Settings > Secrets and variables > Actions**, crie o segredo `DATABASE_URL` com o mesmo valor do Render.
-2. Em **Actions > Manter o Supabase ativo**, clique em **Run workflow** uma vez para conferir.
+Para conferir, em **Actions > Manter o Supabase ativo**, clique em **Run workflow**. Se o banco estiver fora do ar, a rota responde 503, a execução fica vermelha e o GitHub avisa por e-mail.
 
 O GitHub desliga agendamentos de repositórios públicos depois de 60 dias sem nenhum commit. Se isso acontecer, ele avisa por e-mail; basta reativar em **Actions**.
 
@@ -91,7 +90,7 @@ O GitHub desliga agendamentos de repositórios públicos depois de 60 dias sem n
 | `registro.py` | Contas e histórico de downloads por pessoa |
 | `email_envio.py` | Envio de e-mails pela Brevo ou por SMTP |
 | `supabase.sql` | Tabelas e permissões do banco |
-| `.github/workflows/manter-supabase-ativo.yml` | Consulta o banco a cada 3 dias para o Supabase não pausar |
+| `.github/workflows/manter-supabase-ativo.yml` | Chama a rota `/saude` todo dia para o Supabase não pausar |
 | `static/` | Logo do app e logos oficiais da Sitawi |
 | `docs/` | Capturas usadas neste README |
 

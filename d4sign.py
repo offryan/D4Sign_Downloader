@@ -1895,6 +1895,14 @@ def favicon():
     return redirect('/static/logo.svg', code=301)
 
 
+@app.route('/saude')
+def saude():
+    # chamada pelo agendamento do GitHub: acorda o Render e faz uma consulta no banco para o Supabase não pausar.
+    # Pública e sem dados; com o banco fora do ar, o aviso de banco indisponível responde 503.
+    registro.verificar_banco()
+    return {'ok': True}
+
+
 @app.route('/lote/<lote_id>')
 def resultado_lote(lote_id):
     resultado = LOTES.pop(lote_id, None)
