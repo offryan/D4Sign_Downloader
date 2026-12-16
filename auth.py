@@ -149,6 +149,20 @@ def configurar(app):
     elif MS_ATIVO:
         logger.info('Login com conta Microsoft ativo.')
 
+    if LOGIN_ATIVO:
+        # PoolTimeout (pool sem conexão livre) também é um OperationalError
+        from psycopg import OperationalError
+
+        @app.errorhandler(OperationalError)
+        def banco_indisponivel(erro):
+            # banco fora do ar (projeto do Supabase pausado, rede ou senha trocada): aviso em vez do erro 500
+            logger.error('Banco de dados indisponível: %s', erro)
+            if request.headers.get('Sec-Fetch-Mode', 'navigate') != 'navigate':
+                return {'ok': False, 'error': 'banco de dados indisponível'}, 503
+            return _tela('microsoft' if MS_ATIVO else 'login',
+                         erro='O app não conseguiu acessar o banco de dados agora. Tente de novo em alguns minutos. '
+                              'Se continuar, avise quem cuida do app.'), 503
+
     @app.before_request
     def exigir_login():
         if not LOGIN_ATIVO or request.endpoint in ROTAS_PUBLICAS or session.get('usuario'):
