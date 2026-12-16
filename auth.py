@@ -43,7 +43,7 @@ if MS_ATIVO:
 
 # Rotas que funcionam sem login: as telas de acesso e o webhook chamado pela D4Sign
 ROTAS_PUBLICAS = {'login', 'login_microsoft', 'auth_callback', 'cadastro', 'confirmar', 'reenviar_confirmacao',
-                  'logout', 'webhook_d4sign', 'static', 'favicon'}
+                  'logout', 'webhook_d4sign', 'static', 'favicon', 'saude'}
 
 VALIDADE_LINK = 24 * 60 * 60
 # Endereço público do site para montar o link do e-mail (o Render preenche RENDER_EXTERNAL_URL sozinho)
@@ -148,6 +148,20 @@ def configurar(app):
                        'Valendo o login com e-mail e senha.')
     elif MS_ATIVO:
         logger.info('Login com conta Microsoft ativo.')
+
+    if LOGIN_ATIVO:
+        # PoolTimeout (pool sem conexão livre) também é um OperationalError
+        from psycopg import OperationalError
+
+        @app.errorhandler(OperationalError)
+        def banco_indisponivel(erro):
+            # banco fora do ar (projeto do Supabase pausado, rede ou senha trocada): aviso em vez do erro 500
+            logger.error('Banco de dados indisponível: %s', erro)
+            if request.headers.get('Sec-Fetch-Mode', 'navigate') != 'navigate':
+                return {'ok': False, 'error': 'banco de dados indisponível'}, 503
+            return _tela('microsoft' if MS_ATIVO else 'login',
+                         erro='O app não conseguiu acessar o banco de dados agora. Tente de novo em alguns minutos. '
+                              'Se continuar, avise quem cuida do app.'), 503
 
     @app.before_request
     def exigir_login():
