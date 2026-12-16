@@ -33,6 +33,13 @@ def usando_banco():
     return _pool is not None
 
 
+def verificar_banco():
+    """Consulta mínima no banco (rota /saude). Sem banco configurado, não faz nada."""
+    if _pool:
+        with _pool.connection() as conn:
+            conn.execute('SELECT 1 FROM downloads LIMIT 1')
+
+
 def registrar(usuario, uuids):
     """Marca os documentos como baixados pela pessoa (ou atualiza a data, se já estavam)."""
     uuids = sorted({u for u in uuids if u})
